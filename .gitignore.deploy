@@ -1,0 +1,20 @@
+# rsync exclude list for deployment
+# Use leading / to anchor to root (so /storage excludes top-level storage/
+# but NOT lib/storage/local.ts).
+/node_modules/
+/.next/
+/.git/
+/storage/
+/.env.local
+/.env.local.example
+/.env.local.bak
+/.env.production
+/.env.production.bak
+.DS_Store
+**/.DS_Store
+/tsconfig.tsbuildinfo
+*.log
+/logs/
+/.claude/
+docs/requirements/*.xlsx
+/ecosystem.config.js.bak

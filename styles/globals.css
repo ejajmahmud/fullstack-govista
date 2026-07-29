@@ -1,0 +1,337 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Refined Navy palette ──────────────────────────────────────────
+       Background near-white, ink near-black, primary deep navy,
+       accent crisp blue, hairline borders zinc-200. */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 217 33% 17%; /* navy-900 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 240 5% 98%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 213 100% 96%;
+    --accent-foreground: 217 91% 36%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 6% 90%; /* zinc-200 */
+    --input: 240 6% 90%;
+    --ring: 217 91% 60%;
+
+    --radius: 0.5rem;
+
+    /* ── Motion easing tokens (animate skill) ────────────────────────── */
+    --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+    --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dark {
+    --background: 222 47% 5%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 7%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 17%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 224 76% 48%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  /* Honor reduced-motion preference — instant jump for users who need it */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  /* Offset for sticky nav so anchor targets don't hide under the header */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    /* Inter feature flags for refined geometry. */
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1, "cv11" 1;
+  }
+  code, kbd, samp, pre, .font-mono {
+    font-feature-settings: "calt" 1, "ss01" 1;
+  }
+}
+
+@layer components {
+  .hairline {
+    @apply border-zinc-200;
+  }
+  .surface {
+    @apply rounded-lg border border-zinc-200 bg-white;
+  }
+  .surface-muted {
+    @apply rounded-lg border border-zinc-200/70 bg-zinc-50/60;
+  }
+
+  /* ── Glass surfaces ──────────────────────────────────────────────────
+     Subtle frosted look used on cards, sidebar, header, tiles. Compose
+     with utilities for further tweaks (e.g. add `shadow-soft`). */
+  .glass {
+    @apply rounded-lg border border-zinc-200/60 bg-white/70 backdrop-blur-xl backdrop-saturate-150;
+  }
+  /* Stronger frost — for floating panels, dialogs, hover states */
+  .glass-strong {
+    @apply rounded-lg border border-zinc-200/70 bg-white/85 backdrop-blur-2xl backdrop-saturate-150;
+  }
+  /* Inverse frost — for dark/navy surfaces (auth panel overlay plates) */
+  .glass-dark {
+    @apply rounded-lg border border-white/10 bg-white/[0.06] backdrop-blur-xl backdrop-saturate-150;
+  }
+
+  /* Ambient lighting layer — placed behind main content for depth.
+     Two low-opacity orbs (blue + navy) catch the eye without screaming.
+     Used inside DashboardLayout main slot. */
+  .ambient-bg {
+    position: relative;
+    isolation: isolate;
+  }
+  .ambient-bg::before,
+  .ambient-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .ambient-bg::before {
+    background:
+      radial-gradient(
+        50rem 50rem at 8% -4%,
+        rgb(37 99 235 / 0.07),
+        transparent 60%
+      ),
+      radial-gradient(
+        45rem 45rem at 100% 12%,
+        rgb(15 23 42 / 0.05),
+        transparent 55%
+      );
+  }
+  .ambient-bg::after {
+    /* Very faint grain to break up the gradients on large screens */
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(15 23 42 / 0.04) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+}
+
+@layer components {
+  /* ── Elevated glass panel ───────────────────────────────────────────
+     Layered frost with a top inner-highlight hairline + soft elevation.
+     The signature surface of the revamp. */
+  .glass-panel {
+    @apply rounded-xl border border-white/60 bg-white/75 shadow-e2 backdrop-blur-xl backdrop-saturate-150;
+    position: relative;
+  }
+  .glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    /* top inner highlight + faint bottom shade for dimensional glass */
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.55), transparent 16%),
+      linear-gradient(0deg, rgb(15 23 42 / 0.02), transparent 22%);
+  }
+
+  /* Eyebrow — uppercase tracked section label */
+  .eyebrow {
+    @apply text-eyebrow uppercase text-accent2-700;
+  }
+
+  /* Interactive lift — for clickable cards/tiles */
+  .hover-lift {
+    transition:
+      transform 220ms var(--ease-out-quint),
+      box-shadow 220ms var(--ease-out-quint),
+      border-color 220ms var(--ease-out-quint);
+    will-change: transform;
+  }
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    @apply shadow-lift;
+  }
+
+  /* Spotlight — cursor-follow radial highlight on premium cards.
+     Reads --mx/--my (set via JS) else falls back to a centered sheen. */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 280ms var(--ease-out-quint);
+    background: radial-gradient(
+      22rem 22rem at var(--mx, 50%) var(--my, 0%),
+      rgb(37 99 235 / 0.12),
+      transparent 60%
+    );
+  }
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+
+  /* Market grid — faint chart-paper backdrop (signature motif) */
+  .market-grid {
+    background-image:
+      linear-gradient(rgb(15 23 42 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(15 23 42 / 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(closest-side, black, transparent);
+    mask-image: radial-gradient(closest-side, black, transparent);
+  }
+
+  /* Shimmer skeleton — sweeping highlight instead of flat pulse */
+  .skeleton-shimmer {
+    @apply relative overflow-hidden rounded-md bg-navy-50;
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.65) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    @apply animate-shimmer;
+  }
+
+  /* CTA sheen — subtle moving highlight on the primary action */
+  .cta-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.18) 50%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    transition: transform 620ms var(--ease-out-quint);
+  }
+  .cta-sheen:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+@layer components {
+  /* ── Elegant glassmorphism surfaces (wealthy, luminous) ──────────────
+     Shared surface tokens used across landing + dashboard. Frosted glass
+     with a luminous top edge and soft depth. */
+  .clay {
+    @apply rounded-2xl border border-white/70 bg-white/65 shadow-glass backdrop-blur-2xl backdrop-saturate-150;
+  }
+  .clay-sm {
+    @apply rounded-2xl border border-white/60 bg-white/60 shadow-glass-sm backdrop-blur-xl backdrop-saturate-150;
+  }
+  .clay-accent {
+    @apply rounded-2xl border border-white/25 text-white shadow-glass-glow backdrop-blur-md;
+    background-image: linear-gradient(135deg, rgb(96 165 250 / 0.95), rgb(37 99 235 / 0.96));
+  }
+  .clay-navy {
+    @apply rounded-2xl border border-white/10 text-white shadow-glass-navy backdrop-blur-md;
+    background-image: linear-gradient(150deg, rgb(30 41 59 / 0.94), rgb(15 23 42 / 0.96));
+  }
+  /* Smooth glass lift on hover */
+  .clay-press {
+    transition:
+      transform 240ms var(--ease-out-quint),
+      box-shadow 240ms var(--ease-out-quint),
+      border-color 240ms var(--ease-out-quint);
+    will-change: transform;
+  }
+  .clay-press:hover {
+    @apply border-white/90 shadow-lift;
+    transform: translateY(-3px);
+  }
+  .clay-press:active {
+    transform: translateY(-1px);
+  }
+  /* Wealthy aurora backdrop — luminous, restrained */
+  .clay-bg {
+    background:
+      radial-gradient(54rem 40rem at 12% -8%, rgb(59 130 246 / 0.10), transparent 60%),
+      radial-gradient(48rem 38rem at 100% 0%, rgb(96 165 250 / 0.10), transparent 55%),
+      radial-gradient(44rem 44rem at 50% 118%, rgb(37 99 235 / 0.06), transparent 60%),
+      linear-gradient(180deg, #fbfcff 0%, #f3f6fd 100%);
+  }
+  .clay-blob {
+    border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%;
+  }
+}
+
+/* Honor reduced-motion for all revamp animations */
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer,
+  .animate-float,
+  .animate-pulse-ring,
+  .animate-reveal-up,
+  .animate-draw-line,
+  .animate-marquee-x,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+  .hover-lift,
+  .clay-press,
+  .cta-sheen::after,
+  .spotlight::after {
+    transition: none !important;
+  }
+}
